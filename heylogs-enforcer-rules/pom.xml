@@ -133,7 +133,8 @@
 
     <build>
         <plugins>
-            <plugin><!-- generate index of project components -->
+            <plugin>
+                <!-- generate index of project components -->
                 <groupId>org.eclipse.sisu</groupId>
                 <artifactId>sisu-maven-plugin</artifactId>
                 <version>1.1.2</version>
