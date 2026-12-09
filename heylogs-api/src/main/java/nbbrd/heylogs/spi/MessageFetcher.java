@@ -1,9 +1,8 @@
 package nbbrd.heylogs.spi;
 
+import java.io.IOException;
 import lombok.NonNull;
 import nbbrd.io.http.HttpClient;
-
-import java.io.IOException;
 
 @FunctionalInterface
 public interface MessageFetcher {
@@ -15,6 +14,24 @@ public interface MessageFetcher {
      * @return the title
      * @throws IOException if something goes wrong
      */
-    @NonNull
-    String fetchMessage(@NonNull HttpClient client, @NonNull ForgeLink link) throws IOException;
+    @Deprecated
+    @NonNull String fetchMessage(@NonNull HttpClient client, @NonNull ForgeLink link) throws IOException;
+
+    /**
+     * Fetch a message and the link to use for it.
+     * @param client the HTTP client to use for fetching the message
+     * @param link the issue link
+     * @return the fetched message and its link
+     * @throws IOException if something goes wrong
+     */
+    @NonNull default Result fetch(@NonNull HttpClient client, @NonNull ForgeLink link) throws IOException {
+        return new Result(fetchMessage(client, link), link);
+    }
+
+    @lombok.Value
+    class Result {
+        @NonNull String message;
+
+        @NonNull ForgeLink link;
+    }
 }

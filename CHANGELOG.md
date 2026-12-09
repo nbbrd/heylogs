@@ -15,6 +15,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Fixed
 
 - Fix inconsistent behavior in release-date rule [#576](https://github.com/nbbrd/heylogs/issues/576)
+- Fix GitHub links created by fetch command that targets redirected repositories [#567](https://github.com/nbbrd/heylogs/issues/567)
 
 ## [0.19.1] - 2026-06-17
 
