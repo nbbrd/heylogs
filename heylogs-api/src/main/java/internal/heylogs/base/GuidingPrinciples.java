@@ -1,5 +1,8 @@
 package internal.heylogs.base;
 
+import static nbbrd.heylogs.Util.illegalArgumentToNull;
+import static nbbrd.heylogs.spi.RuleSupport.nameToId;
+
 import com.vladsch.flexmark.ast.Heading;
 import com.vladsch.flexmark.ast.Link;
 import com.vladsch.flexmark.ast.LinkRef;
@@ -8,6 +11,12 @@ import com.vladsch.flexmark.ast.util.ReferenceRepository;
 import com.vladsch.flexmark.parser.Parser;
 import com.vladsch.flexmark.util.ast.Document;
 import com.vladsch.flexmark.util.ast.Node;
+import java.util.Comparator;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.NonNull;
 import nbbrd.design.DirectImpl;
 import nbbrd.design.MightBeGenerated;
@@ -19,18 +28,7 @@ import nbbrd.heylogs.Version;
 import nbbrd.heylogs.spi.*;
 import nbbrd.service.ServiceProvider;
 
-import java.util.Comparator;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
-import static nbbrd.heylogs.spi.RuleSupport.nameToId;
-import static nbbrd.heylogs.Util.illegalArgumentToNull;
-
 public enum GuidingPrinciples implements Rule {
-
     FOR_HUMANS {
         @Override
         public RuleIssue getRuleIssueOrNull(@NonNull Node node, @NonNull RuleContext context) {
@@ -127,8 +125,7 @@ public enum GuidingPrinciples implements Rule {
 
         switch (headings.size()) {
             case 0:
-                return RuleIssue
-                        .builder()
+                return RuleIssue.builder()
                         .message("Missing Changelog heading")
                         .location(document)
                         .build();
@@ -137,15 +134,13 @@ public enum GuidingPrinciples implements Rule {
                     Changelog.parse(headings.get(0));
                     return NO_RULE_ISSUE;
                 } catch (IllegalArgumentException ex) {
-                    return RuleIssue
-                            .builder()
+                    return RuleIssue.builder()
                             .message("Invalid Changelog heading: " + ex.getMessage())
                             .location(headings.get(0))
                             .build();
                 }
             default:
-                return RuleIssue
-                        .builder()
+                return RuleIssue.builder()
                         .message("Too many Changelog headings")
                         .location(document)
                         .build();
@@ -160,8 +155,7 @@ public enum GuidingPrinciples implements Rule {
         try {
             Version.parse(heading);
         } catch (IllegalArgumentException ex) {
-            return RuleIssue
-                    .builder()
+            return RuleIssue.builder()
                     .message("Invalid version heading: " + ex.getMessage())
                     .location(heading)
                     .build();
@@ -177,8 +171,7 @@ public enum GuidingPrinciples implements Rule {
         try {
             TypeOfChange.parse(heading);
         } catch (IllegalArgumentException ex) {
-            return RuleIssue
-                    .builder()
+            return RuleIssue.builder()
                     .message("Invalid type-of-change heading: " + ex.getMessage())
                     .location(heading)
                     .build();
@@ -200,11 +193,10 @@ public enum GuidingPrinciples implements Rule {
             Reference reference = repository.get(normalizeRef);
 
             return reference == null
-                    ? RuleIssue
-                    .builder()
-                    .message("Missing reference '" + version.getRef() + "'")
-                    .location(heading)
-                    .build()
+                    ? RuleIssue.builder()
+                            .message("Missing reference '" + version.getRef() + "'")
+                            .location(heading)
+                            .build()
                     : NO_RULE_ISSUE;
         }
         return NO_RULE_ISSUE;
@@ -214,16 +206,18 @@ public enum GuidingPrinciples implements Rule {
     static RuleIssue validateLatestVersionFirst(@NonNull Document doc) {
         List<VersionNode> versions = VersionNode.allOf(doc);
 
-        Comparator<VersionNode> comparator = Comparator.comparing((VersionNode item) -> item.getVersion().getDate()).reversed();
+        Comparator<VersionNode> comparator = Comparator.comparing(
+                        (VersionNode item) -> item.getVersion().getDate())
+                .reversed();
         if (versions.size() > 1) {
             Iterator<VersionNode> iterator = versions.iterator();
             VersionNode previous = iterator.next();
             while (iterator.hasNext()) {
                 VersionNode current = iterator.next();
                 if (comparator.compare(previous, current) > 0) {
-                    return RuleIssue
-                            .builder()
-                            .message("Version " + versionLabel(current.getVersion()) + " should come before " + versionLabel(previous.getVersion()))
+                    return RuleIssue.builder()
+                            .message("Version " + versionLabel(current.getVersion()) + " should come before "
+                                    + versionLabel(previous.getVersion()))
                             .location(current.getNode())
                             .build();
                 }
@@ -255,8 +249,13 @@ public enum GuidingPrinciples implements Rule {
             return NO_RULE_ISSUE; // Unreleased version has no date by design
         }
         if (!parts.hasNext()) {
-            return RuleIssue
-                    .builder()
+            try {
+                Version.parse(heading);
+                return NO_RULE_ISSUE;
+            } catch (IllegalArgumentException ex) {
+                // A released heading without a parseable date ref still needs an explicit date.
+            }
+            return RuleIssue.builder()
                     .message("Missing date for version '" + ref + "'")
                     .location(heading)
                     .build();
@@ -287,9 +286,7 @@ public enum GuidingPrinciples implements Rule {
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
         }
-
     }
-
 
     @SuppressWarnings("unused")
     @DirectImpl

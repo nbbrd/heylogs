@@ -7,6 +7,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Detected nested links [#593](https://github.com/nbbrd/heylogs/issues/593)
+- Support date-only CalVer release headings [#656](https://github.com/nbbrd/heylogs/issues/656)
+
 ### Fixed
 
 - Fix inconsistent behavior in release-date rule [#576](https://github.com/nbbrd/heylogs/issues/576)

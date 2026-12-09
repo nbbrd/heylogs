@@ -1,5 +1,7 @@
 package nbbrd.heylogs;
 
+import static nbbrd.heylogs.spi.URLExtractor.urlOf;
+
 import com.vladsch.flexmark.ast.Heading;
 import com.vladsch.flexmark.ast.Link;
 import com.vladsch.flexmark.ast.LinkRef;
@@ -7,19 +9,17 @@ import com.vladsch.flexmark.ast.Text;
 import com.vladsch.flexmark.util.ast.Node;
 import com.vladsch.flexmark.util.misc.CharPredicate;
 import com.vladsch.flexmark.util.sequence.BasedSequence;
-import lombok.NonNull;
-import nbbrd.design.RepresentableAs;
-import nbbrd.design.StaticFactoryMethod;
-import nbbrd.design.VisibleForTesting;
-import org.jspecify.annotations.Nullable;
-
 import java.net.URL;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.Iterator;
-
-import static nbbrd.heylogs.spi.URLExtractor.urlOf;
+import java.util.regex.Pattern;
+import lombok.NonNull;
+import nbbrd.design.RepresentableAs;
+import nbbrd.design.StaticFactoryMethod;
+import nbbrd.design.VisibleForTesting;
+import org.jspecify.annotations.Nullable;
 
 @lombok.Value(staticConstructor = "of")
 @RepresentableAs(Heading.class)
@@ -47,16 +47,15 @@ public class Version implements Section {
 
     private static final String YANKED_KEYWORD = "YANKED";
 
-    @lombok.NonNull
-    String ref;
+    private static final Pattern DATE_REF = Pattern.compile("[0-9]{4}-[0-9]{2}-[0-9]{2}");
 
-    @Nullable
-    URL link;
+    @lombok.NonNull String ref;
+
+    @Nullable URL link;
 
     char separator;
 
-    @lombok.NonNull
-    LocalDate date;
+    @lombok.NonNull LocalDate date;
 
     boolean yanked;
 
@@ -70,7 +69,8 @@ public class Version implements Section {
 
     @Override
     public String toString() {
-        return "Version(ref=" + ref + ", separator=" + Util.toUnicode(separator) + ", date=" + date + ", yanked=" + yanked + ")";
+        return "Version(ref=" + ref + ", separator=" + Util.toUnicode(separator) + ", date=" + date + ", yanked="
+                + yanked + ")";
     }
 
     @Override
@@ -133,13 +133,21 @@ public class Version implements Section {
 
         if (ref.equalsIgnoreCase(UNRELEASED_KEYWORD)) {
             if (parts.hasNext()) {
-                throw new IllegalArgumentException("Unexpected additional part: '" + parts.next().getChars() + "'");
+                throw new IllegalArgumentException(
+                        "Unexpected additional part: '" + parts.next().getChars() + "'");
             }
 
             return new Version(ref, link, UNRELEASED_SEPARATOR, UNRELEASED_DATE, false);
         }
 
         if (!parts.hasNext()) {
+            if (DATE_REF.matcher(ref).matches()) {
+                try {
+                    return new Version(ref, link, HYPHEN, LocalDate.parse(ref), false);
+                } catch (DateTimeParseException ex) {
+                    throw new IllegalArgumentException("Invalid date format");
+                }
+            }
             throw new IllegalArgumentException("Missing date part");
         }
         Node secondPart = parts.next();
@@ -150,7 +158,9 @@ public class Version implements Section {
         boolean yanked = false;
         if (parts.hasNext()) {
             Node thirdPart = parts.next();
-            if (thirdPart instanceof LinkRef && YANKED_KEYWORD.equals(((LinkRef) thirdPart).getReference().toString())) {
+            if (thirdPart instanceof LinkRef
+                    && YANKED_KEYWORD.equals(
+                            ((LinkRef) thirdPart).getReference().toString())) {
                 yanked = true;
             } else {
                 throw new IllegalArgumentException("Unexpected additional part: '" + thirdPart.getChars() + "'");
@@ -158,7 +168,8 @@ public class Version implements Section {
         }
 
         if (parts.hasNext()) {
-            throw new IllegalArgumentException("Unexpected additional part: '" + parts.next().getChars() + "'");
+            throw new IllegalArgumentException(
+                    "Unexpected additional part: '" + parts.next().getChars() + "'");
         }
 
         return new Version(ref, link, separator, date, yanked);

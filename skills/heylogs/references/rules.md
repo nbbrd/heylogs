@@ -8,8 +8,8 @@ severity. The reference description for each is in
 
 | ID                         | Default | What it enforces                                                                 |
 |----------------------------|---------|----------------------------------------------------------------------------------|
-| `all-h2-contain-a-version` | ERROR   | Every `##` heading parses as `[ref] - YYYY-MM-DD` or `[Unreleased]`.            |
-| `date-displayed`           | ERROR   | Every released version heading has a `YYYY-MM-DD` date (Unreleased exempt).      |
+| `all-h2-contain-a-version` | ERROR   | Every `##` heading parses as `[ref] - YYYY-MM-DD`, `[YYYY-MM-DD]`, or `[Unreleased]`. |
+| `date-displayed`           | ERROR   | Every released heading displays a date explicitly or as an ISO-date ref.         |
 | `for-humans`               | ERROR   | Exactly one `# Changelog` heading.                                               |
 | `latest-version-first`     | ERROR   | Released versions in reverse-chronological order; Unreleased on top.            |
 | `linkable`                 | ERROR   | Every version heading is linkable (inline or reference-style with a definition). |

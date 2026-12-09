@@ -51,7 +51,7 @@ heylogs check --rule dot-space-link-style:WARN --rule no-empty-group:OFF
 ## Rule reference
 
 ### `all-h2-contain-a-version`
-Every H2 heading (`##`) must parse as a valid version entry in the form `[ref] - YYYY-MM-DD` or `[Unreleased]`. Headings that do not conform are flagged so that non-version H2 content cannot silently appear in the changelog.
+Every H2 heading (`##`) must parse as a valid version entry in the form `[ref] - YYYY-MM-DD`, `[YYYY-MM-DD]`, or `[Unreleased]`. A date-only ref uses that ISO date as the release date. Headings that do not conform are flagged so that non-version H2 content cannot silently appear in the changelog.
 
 ### `column-width`
 Bullet item lines must not exceed 80 characters. Disabled by default (`OFF`); enable it when your team enforces a hard line-length policy.
@@ -60,7 +60,7 @@ Bullet item lines must not exceed 80 characters. Disabled by default (`OFF`); en
 All version headings must use the same character to separate the version ref from the date. Accepts hyphen (`-`), en-dash (`–`), and em-dash (`—`), but only one style per file.
 
 ### `date-displayed`
-Every released version heading must include a date in `YYYY-MM-DD` format. The `[Unreleased]` entry is exempt. Implements the Keep a Changelog principle *"The release date of each version is displayed."*
+Every released version heading must display a date in `YYYY-MM-DD` format, either after the ref or as a date-only ref. The `[Unreleased]` entry is exempt. Implements the Keep a Changelog principle *"The release date of each version is displayed."*
 
 ### `dot-space-link-style`
 Forge issue or pull-request links that appear at the end of a bullet item must be preceded by `. ` (period then space), e.g., `Fix typo. [#42](…)`. Disabled by default (`OFF`).
