@@ -33,6 +33,7 @@ heylogs check --rule dot-space-link-style:WARN --rule no-empty-group:OFF
 | `rules` | [`forge-ref`](#forge-ref)                               | Forge reference          | `ERROR` |
 | `rules` | [`https`](#https)                                       | HTTPS                    | `ERROR` |
 | `rules` | [`imbalanced-braces`](#imbalanced-braces)               | Imbalanced braces        | `ERROR` |
+| `rules` | [`markdown-link-in-destination`](#markdown-link-in-destination) | Markdown link in destination | `WARN` |
 | `rules` | [`no-empty-group`](#no-empty-group)                     | No empty group           | `ERROR` |
 | `rules` | [`no-empty-release`](#no-empty-release)                 | No empty release         | `ERROR` |
 | `rules` | [`no-link-brackets`](#no-link-brackets)                 | No link brackets         | `ERROR` |
@@ -84,6 +85,9 @@ Released versions must appear in reverse-chronological order (most recent date f
 
 ### `linkable`
 Every version heading must be linkable — either as an inline link `[1.0.0](url)` or a reference-style link `[1.0.0]` with a matching definition at the bottom of the file. Enables per-version deep links in rendered changelogs.
+
+### `markdown-link-in-destination`
+Warns when an inline link, image, or reference definition destination contains Markdown-link-shaped text such as `[text](url)`. Such destinations are valid Markdown but may be accidental; intentional paths containing this pattern can also trigger a warning.
 
 ### `no-empty-group`
 A type-of-change heading (`### Added`, `### Fixed`, …) must not appear without at least one bullet item beneath it. Remove the heading instead of leaving it empty.
