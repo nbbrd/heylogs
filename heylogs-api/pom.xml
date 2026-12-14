@@ -15,6 +15,11 @@
     <description>Keep-a-changelog tool - API</description>
     <url>https://github.com/nbbrd/heylogs</url>
 
+    <properties>
+        <!-- last version for Java8 -->
+        <flexmark.version>0.62.2</flexmark.version>
+    </properties>
+
     <dependencyManagement>
         <dependencies>
             <dependency>
@@ -53,8 +58,18 @@
         <dependency>
             <groupId>com.vladsch.flexmark</groupId>
             <artifactId>flexmark</artifactId>
-            <!-- last version for Java8 -->
-            <version>0.62.2</version>
+            <version>${flexmark.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.jetbrains</groupId>
+                    <artifactId>annotations</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.vladsch.flexmark</groupId>
+            <artifactId>flexmark-ext-yaml-front-matter</artifactId>
+            <version>${flexmark.version}</version>
             <exclusions>
                 <exclusion>
                     <groupId>org.jetbrains</groupId>

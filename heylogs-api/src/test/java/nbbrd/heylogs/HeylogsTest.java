@@ -702,6 +702,29 @@ public class HeylogsTest {
         assertThat(heylogs.format(nonDashMarkers)).isFalse();
     }
 
+    @Test
+    public void testFrontMatter() {
+        Heylogs x = Heylogs.ofServiceLoader().toBuilder().forge(MOCKED_FORGE).build();
+
+        String frontMatter = "---\ntitle: Changelog\nheylogs:\n  versioning: semver\n---\n\n# Changelog\n";
+
+        assertThat(x.check(using("/FrontMatter.md"), Config.DEFAULT)).isEmpty();
+
+        assertThat(x.format(using("/FrontMatter.md"))).isFalse();
+
+        assertThat(pushToString(x, using("/FrontMatter.md"), TypeOfChange.ADDED, "New feature"))
+                .startsWith(frontMatter)
+                .contains("- New feature");
+
+        assertThat(releaseToString(
+                        x,
+                        using("/FrontMatter.md"),
+                        Version.of("1.2.0", null, HYPHEN, LocalDate.of(2020, 1, 1), false),
+                        null))
+                .startsWith(frontMatter)
+                .contains("## [1.2.0] - 2020-01-01");
+    }
+
     private static String pushToString(Heylogs heylogs, Document doc, TypeOfChange typeOfChange, String message) {
         heylogs.push(doc, typeOfChange, message, Config.DEFAULT);
         return unchecked(FlexmarkIO.newTextFormatter()::formatToString).apply(doc);
