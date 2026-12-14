@@ -32,10 +32,31 @@ config.stopBubbling=true
 
 Precedence note: `--rule` on the command line and the `rules` list in
 `heylogs.properties` both express the same `id:severity` overrides. Use
-`--no-config` to bypass the file hierarchy entirely and rely only on CLI flags
-(useful in CI for explicit, reproducible config).
+`--no-config` to bypass the file hierarchy and the front matter entirely and rely
+only on CLI flags (useful in CI for explicit, reproducible config).
 
 A template `heylogs.properties` ships at the root of the Heylogs repository.
+
+## Front matter
+
+The same settings can be embedded in the changelog's YAML front matter under a
+`heylogs:` entry. Precedence, lowest to highest: `heylogs.properties` files →
+front matter → CLI flags / Maven parameters.
+
+```markdown
+---
+heylogs:
+  versioning: semver
+  forge: github
+  rules: [dot-space-link-style:WARN, no-empty-group:OFF]
+---
+
+# Changelog
+```
+
+Only a small YAML subset is supported (scalars, comments, comma-separated values,
+flow `[a, b]` or block `- a` sequences); other front matter entries are ignored and
+`config.stopBubbling` is not available there.
 
 ## Pattern: get a repo (or several) to "0 problems" without editing the changelog
 

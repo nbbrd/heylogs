@@ -1,15 +1,12 @@
 package nbbrd.heylogs.enforcer.rules;
 
-import nbbrd.console.picocli.MultiFileInputOptions;
-import nbbrd.console.picocli.text.TextOutputSupport;
-import nbbrd.heylogs.Check;
-import nbbrd.heylogs.Config;
-import nbbrd.heylogs.FormatConfig;
-import nbbrd.heylogs.Heylogs;
-import org.apache.maven.enforcer.rule.api.EnforcerRuleException;
+import static internal.heylogs.HeylogsParameters.DEFAULT_CHANGELOG_FILE;
+import static java.util.stream.Collectors.toList;
+import static nbbrd.console.picocli.ByteOutputSupport.DEFAULT_STDOUT_FILE;
+import static nbbrd.console.picocli.text.TextOutputSupport.newTextOutputSupport;
+import static nbbrd.heylogs.spi.FormatSupport.resolveFormatId;
 
-import javax.inject.Inject;
-import javax.inject.Named;
+import com.vladsch.flexmark.util.ast.Document;
 import java.io.File;
 import java.io.IOException;
 import java.io.Writer;
@@ -18,13 +15,16 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
-
-import static internal.heylogs.HeylogsParameters.DEFAULT_CHANGELOG_FILE;
-import static nbbrd.heylogs.spi.FormatSupport.resolveFormatId;
-import static java.util.stream.Collectors.toList;
-import static nbbrd.console.picocli.ByteOutputSupport.DEFAULT_STDOUT_FILE;
-import static nbbrd.console.picocli.text.TextOutputSupport.newTextOutputSupport;
+import javax.inject.Inject;
+import javax.inject.Named;
+import nbbrd.console.picocli.MultiFileInputOptions;
+import nbbrd.console.picocli.text.TextOutputSupport;
+import nbbrd.heylogs.Check;
+import nbbrd.heylogs.Config;
+import nbbrd.heylogs.FormatConfig;
+import nbbrd.heylogs.Heylogs;
 import nbbrd.heylogs.spi.FormatType;
+import org.apache.maven.enforcer.rule.api.EnforcerRuleException;
 
 /**
  * Maven Enforcer rule that checks a changelog file against the keep-a-changelog format.
@@ -64,7 +64,6 @@ public final class CheckRule extends HeylogsRule {
             return;
         }
 
-        Config config = toConfig();
         Heylogs heylogs = Heylogs.ofServiceLoader();
 
         List<Check> list = new ArrayList<>();
@@ -75,10 +74,10 @@ public final class CheckRule extends HeylogsRule {
             input.setSkipErrors(false);
             for (Path file : input.getAllFiles(CheckRule::accept)) {
                 if (Files.exists(file)) {
-                    list.add(Check
-                            .builder()
+                    Document document = readChangelog(file.toFile());
+                    list.add(Check.builder()
                             .source(file.toString())
-                            .problems(heylogs.check(readChangelog(file.toFile()), config))
+                            .problems(heylogs.check(document, toConfig(document)))
                             .build());
                 }
             }
@@ -90,7 +89,12 @@ public final class CheckRule extends HeylogsRule {
         File resolvedOutputFile = resolveOutputFile();
 
         TextOutputSupport outputSupport = newTextOutputSupport();
-        String formatId = resolveFormatId(format != null ? FormatConfig.parse(format) : null, heylogs, outputSupport::isStdoutFile, resolvedOutputFile.toPath(), FormatType.PROBLEMS);
+        String formatId = resolveFormatId(
+                format != null ? FormatConfig.parse(format) : null,
+                heylogs,
+                outputSupport::isStdoutFile,
+                resolvedOutputFile.toPath(),
+                FormatType.PROBLEMS);
 
         try (Writer writer = newWriter(resolvedOutputFile, hasErrors ? getLog()::error : getLog()::info)) {
             heylogs.formatProblems(formatId, writer, list);
@@ -103,11 +107,10 @@ public final class CheckRule extends HeylogsRule {
         }
     }
 
-    private Config toConfig() throws EnforcerRuleException {
+    private Config toConfig(Document document) throws EnforcerRuleException {
         try {
             // Build enforcer rule parameters config
-            Config ruleConfig = Config
-                    .builder()
+            Config ruleConfig = Config.builder()
                     .taggingOf(tagging)
                     .versioningOf(versioning)
                     .forgeOf(forge)
@@ -116,17 +119,19 @@ public final class CheckRule extends HeylogsRule {
                     .build();
 
             if (noConfig) {
-                // Ignore config file, only use enforcer rule parameters
+                // Ignore config file and front matter, only use enforcer rule parameters
                 return ruleConfig;
             }
 
             // Load config from file hierarchy starting from project basedir or first input file
             Path projectBasedir = project != null ? project.getBasedir().toPath() : null;
-            Path firstInputFile = (inputFiles != null && !inputFiles.isEmpty()) ? inputFiles.get(0).toPath() : null;
+            Path firstInputFile = (inputFiles != null && !inputFiles.isEmpty())
+                    ? inputFiles.get(0).toPath()
+                    : null;
             Config fileConfig = Config.loadFromDirectory(Config.resolveStartDir(projectBasedir, firstInputFile));
 
-            // Merge with enforcer rule parameters taking precedence
-            return fileConfig.mergeWith(ruleConfig);
+            // Merge with front matter and then with enforcer rule parameters taking precedence
+            return fileConfig.mergeWith(Config.loadFromFrontMatter(document)).mergeWith(ruleConfig);
         } catch (IllegalArgumentException ex) {
             throw new EnforcerRuleException("Invalid config parameter", ex);
         }
@@ -138,7 +143,10 @@ public final class CheckRule extends HeylogsRule {
         }
         List<File> result = new ArrayList<>();
         if (project != null) {
-            result.add(project.getBasedir().toPath().resolve(DEFAULT_CHANGELOG_FILE).toFile());
+            result.add(project.getBasedir()
+                    .toPath()
+                    .resolve(DEFAULT_CHANGELOG_FILE)
+                    .toFile());
         } else {
             result.add(Paths.get(DEFAULT_CHANGELOG_FILE).toFile());
         }
@@ -154,4 +162,3 @@ public final class CheckRule extends HeylogsRule {
         return "CheckChangelogRule{inputFiles=" + inputFiles + "}";
     }
 }
-

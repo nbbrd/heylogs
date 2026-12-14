@@ -95,6 +95,9 @@ forge=github
 rules=dot-space-link-style:WARN,no-empty-group:OFF
 ```
 
+The same settings can instead be embedded in the changelog's YAML front matter
+under a `heylogs:` entry (front matter overrides `heylogs.properties`; CLI flags
+override both) — see [`references/config-file.md`](references/config-file.md#front-matter).
 ### Pattern: get a repo (or several) to "0 problems" without editing the changelog
 
 Because the file is **auto-discovered** and `rules=name:SEVERITY` accepts `OFF`,

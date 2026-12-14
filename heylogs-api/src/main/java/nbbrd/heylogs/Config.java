@@ -1,15 +1,16 @@
 package nbbrd.heylogs;
 
-import internal.heylogs.ConfigFileLoader;
-import lombok.NonNull;
-import nbbrd.design.StaticFactoryMethod;
-import org.jspecify.annotations.Nullable;
+import static java.util.stream.Collectors.toList;
 
+import com.vladsch.flexmark.util.ast.Document;
+import internal.heylogs.ConfigFileLoader;
+import internal.heylogs.ConfigFrontMatter;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
-
-import static java.util.stream.Collectors.toList;
+import lombok.NonNull;
+import nbbrd.design.StaticFactoryMethod;
+import org.jspecify.annotations.Nullable;
 
 @lombok.Value
 @lombok.Builder(toBuilder = true)
@@ -27,6 +28,18 @@ public class Config {
     @StaticFactoryMethod
     public static @NonNull Config loadFromDirectory(@Nullable Path directory) {
         return ConfigFileLoader.loadConfig(directory);
+    }
+
+    /**
+     * Loads configuration from the {@code heylogs} entry of the YAML front matter of a changelog.
+     *
+     * @param document the changelog document
+     * @return the configuration, or DEFAULT if no heylogs front matter found
+     * @throws IllegalArgumentException if the heylogs front matter is invalid
+     */
+    @StaticFactoryMethod
+    public static @NonNull Config loadFromFrontMatter(@NonNull Document document) {
+        return ConfigFrontMatter.fromDocument(document);
     }
 
     /**
@@ -56,14 +69,11 @@ public class Config {
         return projectBasedir != null ? projectBasedir : resolveStartDir(inputFile);
     }
 
-    @Nullable
-    TaggingConfig tagging;
+    @Nullable TaggingConfig tagging;
 
-    @Nullable
-    VersioningConfig versioning;
+    @Nullable VersioningConfig versioning;
 
-    @Nullable
-    ForgeConfig forge;
+    @Nullable ForgeConfig forge;
 
     @lombok.Singular
     List<RuleConfig> rules;
@@ -108,7 +118,9 @@ public class Config {
         }
 
         public @NonNull Builder rulesOf(@Nullable List<? extends CharSequence> ruleConfigs) {
-            return ruleConfigs != null ? rules(ruleConfigs.stream().map(RuleConfig::parse).collect(toList())) : this;
+            return ruleConfigs != null
+                    ? rules(ruleConfigs.stream().map(RuleConfig::parse).collect(toList()))
+                    : this;
         }
 
         public @NonNull Builder domainOf(@Nullable CharSequence domainConfig) {
@@ -116,7 +128,9 @@ public class Config {
         }
 
         public @NonNull Builder domainsOf(@Nullable List<? extends CharSequence> domainConfigs) {
-            return domainConfigs != null ? domains(domainConfigs.stream().map(DomainConfig::parse).collect(toList())) : this;
+            return domainConfigs != null
+                    ? domains(domainConfigs.stream().map(DomainConfig::parse).collect(toList()))
+                    : this;
         }
     }
 }

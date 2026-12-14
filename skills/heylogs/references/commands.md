@@ -15,7 +15,7 @@ stdin), and most support `--dry-run`.
 | `--tagging <strategy>`    | Tag naming, e.g. `prefix:v` (for `v1.0.0`).            |
 | `--forge <platform>`      | `github`, `gitlab`, or `forgejo` (link validation).    |
 | `--domain <domain:forge>` | Map a custom domain to a forge (repeatable), e.g. `git.corp.com:gitlab`. |
-| `--no-config`             | Ignore all `heylogs.properties` files.                 |
+| `--no-config`             | Ignore all `heylogs.properties` files and front matter. |
 
 ## Authoring / editing
 

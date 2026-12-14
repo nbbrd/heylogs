@@ -11,6 +11,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Detected nested links [#593](https://github.com/nbbrd/heylogs/issues/593)
 - Support date-only CalVer release headings [#656](https://github.com/nbbrd/heylogs/issues/656)
+- Add support of heylogs configuration in Markdown front matter [#555](https://github.com/nbbrd/heylogs/issues/555)
 
 ### Fixed
 

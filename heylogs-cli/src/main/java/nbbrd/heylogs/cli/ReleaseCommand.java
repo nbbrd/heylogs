@@ -1,23 +1,22 @@
 package nbbrd.heylogs.cli;
 
+import static internal.heylogs.cli.MarkdownInputSupport.newMarkdownInputSupport;
+import static internal.heylogs.cli.MarkdownOutputSupport.newMarkdownOutputSupport;
+
 import com.vladsch.flexmark.util.ast.Document;
 import internal.heylogs.cli.ChangelogInputParameters;
 import internal.heylogs.cli.ConfigOptions;
 import internal.heylogs.cli.DryRunOptions;
 import internal.heylogs.cli.FeedbackSupport;
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.concurrent.Callable;
 import nbbrd.heylogs.Config;
 import nbbrd.heylogs.Heylogs;
 import nbbrd.heylogs.Version;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
-
-import java.io.IOException;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.concurrent.Callable;
-
-import static internal.heylogs.cli.MarkdownInputSupport.newMarkdownInputSupport;
-import static internal.heylogs.cli.MarkdownOutputSupport.newMarkdownOutputSupport;
 
 @Command(name = "release", description = "Release changes.")
 public final class ReleaseCommand implements Callable<Void> {
@@ -32,16 +31,14 @@ public final class ReleaseCommand implements Callable<Void> {
             names = {"-r", "--ref"},
             paramLabel = "<ref>",
             description = "Version reference.",
-            required = true
-    )
+            required = true)
     private String ref;
 
     @CommandLine.Option(
             names = {"-d", "--date"},
             paramLabel = "<date>",
             description = "Release date (default : today).",
-            required = false
-    )
+            required = false)
     private LocalDate date = LocalDate.now(ZoneId.systemDefault());
 
     @CommandLine.Mixin
@@ -67,7 +64,7 @@ public final class ReleaseCommand implements Callable<Void> {
     }
 
     private Document release(Document document) {
-        Config config = configOptions.getConfigFromDirectory(Config.resolveStartDir(input.getFile()));
+        Config config = configOptions.getConfigFromChangelog(Config.resolveStartDir(input.getFile()), document);
         Heylogs.ofServiceLoader().release(document, Version.of(ref, null, '-', date, false), config);
         return document;
     }

@@ -1,29 +1,29 @@
 package nbbrd.heylogs.maven.plugin;
 
-import nbbrd.console.picocli.MultiFileInputOptions;
-import nbbrd.console.picocli.text.TextOutputSupport;
-import nbbrd.heylogs.Check;
-import nbbrd.heylogs.FormatConfig;
-import nbbrd.heylogs.Heylogs;
-import org.apache.maven.plugin.MojoExecutionException;
-import org.apache.maven.plugins.annotations.LifecyclePhase;
-import org.apache.maven.plugins.annotations.Mojo;
-import org.apache.maven.plugins.annotations.Parameter;
-
-import java.io.File;
-import java.io.IOException;
-import java.io.Writer;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-
 import static internal.heylogs.HeylogsParameters.DEFAULT_CHANGELOG_FILE;
 import static internal.heylogs.HeylogsParameters.DEFAULT_RECURSIVE;
 import static java.util.stream.Collectors.toList;
 import static nbbrd.console.picocli.ByteOutputSupport.DEFAULT_STDOUT_FILE;
 import static nbbrd.console.picocli.text.TextOutputSupport.newTextOutputSupport;
 import static nbbrd.heylogs.spi.FormatSupport.resolveFormatId;
+
+import com.vladsch.flexmark.util.ast.Document;
+import java.io.File;
+import java.io.IOException;
+import java.io.Writer;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import nbbrd.console.picocli.MultiFileInputOptions;
+import nbbrd.console.picocli.text.TextOutputSupport;
+import nbbrd.heylogs.Check;
+import nbbrd.heylogs.FormatConfig;
+import nbbrd.heylogs.Heylogs;
 import nbbrd.heylogs.spi.FormatType;
+import org.apache.maven.plugin.MojoExecutionException;
+import org.apache.maven.plugins.annotations.LifecyclePhase;
+import org.apache.maven.plugins.annotations.Mojo;
+import org.apache.maven.plugins.annotations.Parameter;
 
 @lombok.Getter
 @lombok.Setter
@@ -58,10 +58,10 @@ public final class CheckMojo extends ConfigMojo {
             input.setRecursive(recursive);
             input.setSkipErrors(false);
             for (Path file : input.getAllFiles(HeylogsMojo::accept)) {
-                list.add(Check
-                        .builder()
+                Document document = readChangelog(file.toFile());
+                list.add(Check.builder()
                         .source(file.toString())
-                        .problems(heylogs.check(readChangelog(file.toFile()), toConfig(file)))
+                        .problems(heylogs.check(document, toConfig(file, document)))
                         .build());
             }
         } catch (IOException ex) {
@@ -70,7 +70,12 @@ public final class CheckMojo extends ConfigMojo {
         boolean hasErrors = list.stream().anyMatch(Check::hasErrors);
 
         TextOutputSupport outputSupport = newTextOutputSupport();
-        String formatId = resolveFormatId(format != null ? FormatConfig.parse(format) : null, heylogs, outputSupport::isStdoutFile, outputFile.toPath(), FormatType.PROBLEMS);
+        String formatId = resolveFormatId(
+                format != null ? FormatConfig.parse(format) : null,
+                heylogs,
+                outputSupport::isStdoutFile,
+                outputFile.toPath(),
+                FormatType.PROBLEMS);
 
         try (Writer writer = newWriter(outputFile, hasErrors ? getLog()::error : getLog()::info)) {
             heylogs.formatProblems(formatId, writer, list);
@@ -78,7 +83,6 @@ public final class CheckMojo extends ConfigMojo {
             throw new MojoExecutionException("Error while writing", ex);
         }
 
-        if (hasErrors)
-            throw new MojoExecutionException("Invalid changelog");
+        if (hasErrors) throw new MojoExecutionException("Invalid changelog");
     }
 }

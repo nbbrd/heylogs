@@ -1,18 +1,17 @@
 package nbbrd.heylogs.maven.plugin;
 
+import static internal.heylogs.HeylogsParameters.DEFAULT_CHANGELOG_FILE;
+
 import com.vladsch.flexmark.util.ast.Document;
+import java.io.File;
+import java.io.IOException;
+import java.util.Locale;
 import nbbrd.heylogs.Heylogs;
 import nbbrd.heylogs.TypeOfChange;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
-
-import java.io.File;
-import java.io.IOException;
-import java.util.Locale;
-
-import static internal.heylogs.HeylogsParameters.DEFAULT_CHANGELOG_FILE;
 
 @lombok.Getter
 @lombok.Setter
@@ -46,7 +45,7 @@ public final class FetchMojo extends ConfigMojo {
 
         getLog().info("Fetching " + typeOfChange.getLabel() + " change from " + id);
         try {
-            Heylogs.ofServiceLoader().fetch(document, typeOfChange, id, toConfig(inputFile.toPath()));
+            Heylogs.ofServiceLoader().fetch(document, typeOfChange, id, toConfig(inputFile.toPath(), document));
         } catch (IOException ex) {
             throw new MojoExecutionException("Failed to fetch message: " + ex.getMessage(), ex);
         }
@@ -61,7 +60,10 @@ public final class FetchMojo extends ConfigMojo {
         try {
             return TypeOfChange.valueOf(type.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException ex) {
-            throw new MojoExecutionException("Invalid type of change: '" + type + "'. Valid values: Added, Changed, Deprecated, Removed, Fixed, Security", ex);
+            throw new MojoExecutionException(
+                    "Invalid type of change: '" + type
+                            + "'. Valid values: Added, Changed, Deprecated, Removed, Fixed, Security",
+                    ex);
         }
     }
 }
