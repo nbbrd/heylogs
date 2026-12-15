@@ -33,6 +33,7 @@ heylogs check --rule dot-space-link-style:WARN --rule no-empty-group:OFF
 | `rules` | [`forge-ref`](#forge-ref)                               | Forge reference          | `ERROR` |
 | `rules` | [`https`](#https)                                       | HTTPS                    | `ERROR` |
 | `rules` | [`imbalanced-braces`](#imbalanced-braces)               | Imbalanced braces        | `ERROR` |
+| `rules` | [`markdown-link-in-destination`](#markdown-link-in-destination) | Markdown link in destination | `WARN` |
 | `rules` | [`no-empty-group`](#no-empty-group)                     | No empty group           | `ERROR` |
 | `rules` | [`no-empty-release`](#no-empty-release)                 | No empty release         | `ERROR` |
 | `rules` | [`no-link-brackets`](#no-link-brackets)                 | No link brackets         | `ERROR` |
@@ -50,7 +51,7 @@ heylogs check --rule dot-space-link-style:WARN --rule no-empty-group:OFF
 ## Rule reference
 
 ### `all-h2-contain-a-version`
-Every H2 heading (`##`) must parse as a valid version entry in the form `[ref] - YYYY-MM-DD` or `[Unreleased]`. Headings that do not conform are flagged so that non-version H2 content cannot silently appear in the changelog.
+Every H2 heading (`##`) must parse as a valid version entry in the form `[ref] - YYYY-MM-DD`, `[YYYY-MM-DD]`, or `[Unreleased]`. A date-only ref uses that ISO date as the release date. Headings that do not conform are flagged so that non-version H2 content cannot silently appear in the changelog.
 
 ### `column-width`
 Bullet item lines must not exceed 80 characters. Disabled by default (`OFF`); enable it when your team enforces a hard line-length policy.
@@ -59,7 +60,7 @@ Bullet item lines must not exceed 80 characters. Disabled by default (`OFF`); en
 All version headings must use the same character to separate the version ref from the date. Accepts hyphen (`-`), en-dash (`–`), and em-dash (`—`), but only one style per file.
 
 ### `date-displayed`
-Every released version heading must include a date in `YYYY-MM-DD` format. The `[Unreleased]` entry is exempt. Implements the Keep a Changelog principle *"The release date of each version is displayed."*
+Every released version heading must display a date in `YYYY-MM-DD` format, either after the ref or as a date-only ref. The `[Unreleased]` entry is exempt. Implements the Keep a Changelog principle *"The release date of each version is displayed."*
 
 ### `dot-space-link-style`
 Forge issue or pull-request links that appear at the end of a bullet item must be preceded by `. ` (period then space), e.g., `Fix typo. [#42](…)`. Disabled by default (`OFF`).
@@ -84,6 +85,9 @@ Released versions must appear in reverse-chronological order (most recent date f
 
 ### `linkable`
 Every version heading must be linkable — either as an inline link `[1.0.0](url)` or a reference-style link `[1.0.0]` with a matching definition at the bottom of the file. Enables per-version deep links in rendered changelogs.
+
+### `markdown-link-in-destination`
+Warns when an inline link, image, or reference definition destination contains Markdown-link-shaped text such as `[text](url)`. Such destinations are valid Markdown but may be accidental; intentional paths containing this pattern can also trigger a warning.
 
 ### `no-empty-group`
 A type-of-change heading (`### Added`, `### Fixed`, …) must not appear without at least one bullet item beneath it. Remove the heading instead of leaving it empty.

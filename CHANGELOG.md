@@ -7,6 +7,21 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-15
+
+### Added
+
+- Detected nested links [#593](https://github.com/nbbrd/heylogs/issues/593)
+- Support date-only CalVer release headings [#656](https://github.com/nbbrd/heylogs/issues/656)
+- Add support of heylogs configuration in Markdown front matter [#555](https://github.com/nbbrd/heylogs/issues/555)
+
+### Fixed
+
+- Fix inconsistent behavior in release-date rule [#576](https://github.com/nbbrd/heylogs/issues/576)
+- Fix GitHub links created by fetch command that targets redirected repositories [#567](https://github.com/nbbrd/heylogs/issues/567)
+- Fix heuristic for enabling ANSI in StylishFormat [#561](https://github.com/nbbrd/heylogs/issues/561)
+- Changelogs starting with YAML front matter are misparsed [#660](https://github.com/nbbrd/heylogs/issues/660)
+
 ## [0.19.1] - 2026-06-17
 
 ### Fixed
@@ -418,7 +433,8 @@ This release improves extension points and also aligns features of Maven plugin 
 
 - Initial release
 
-[Unreleased]: https://github.com/nbbrd/heylogs/compare/v0.19.1...HEAD
+[Unreleased]: https://github.com/nbbrd/heylogs/compare/0.20.0...HEAD
+[0.20.0]: https://github.com/nbbrd/heylogs/compare/v0.19.1...0.20.0
 [0.19.1]: https://github.com/nbbrd/heylogs/compare/v0.19.0...v0.19.1
 [0.19.0]: https://github.com/nbbrd/heylogs/compare/v0.18.1...v0.19.0
 [0.18.1]: https://github.com/nbbrd/heylogs/compare/v0.18.0...v0.18.1

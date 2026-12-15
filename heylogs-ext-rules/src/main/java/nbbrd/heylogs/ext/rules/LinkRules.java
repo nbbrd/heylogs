@@ -1,31 +1,31 @@
 package nbbrd.heylogs.ext.rules;
 
+import static java.util.Locale.ROOT;
+import static nbbrd.heylogs.Util.illegalArgumentToNull;
+import static nbbrd.heylogs.spi.RuleSupport.nameToId;
+import static nbbrd.heylogs.spi.Tagging.CONVERSION_NOT_SUPPORTED;
+import static nbbrd.heylogs.spi.URLExtractor.urlOrNullOf;
+import static nbbrd.heylogs.spi.Versioning.NO_VERSIONING_FILTER;
+
 import com.vladsch.flexmark.ast.*;
 import com.vladsch.flexmark.ast.util.ReferenceRepository;
 import com.vladsch.flexmark.util.ast.Node;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.util.List;
+import java.util.Objects;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import lombok.NonNull;
 import nbbrd.design.DirectImpl;
 import nbbrd.design.MightBeGenerated;
 import nbbrd.design.VisibleForTesting;
 import nbbrd.heylogs.spi.*;
-import nbbrd.io.text.Parser;
 import nbbrd.service.ServiceProvider;
 import org.jspecify.annotations.Nullable;
 
-import java.net.MalformedURLException;
-import java.net.URL;
-import java.util.List;
-import java.util.Objects;
-import java.util.stream.Stream;
-
-import static java.util.Locale.ROOT;
-import static nbbrd.heylogs.Util.illegalArgumentToNull;
-import static nbbrd.heylogs.spi.RuleSupport.nameToId;
-import static nbbrd.heylogs.spi.Tagging.CONVERSION_NOT_SUPPORTED;
-import static nbbrd.heylogs.spi.Versioning.NO_VERSIONING_FILTER;
-
 public enum LinkRules implements Rule {
-
     HTTPS {
         @Override
         public RuleIssue getRuleIssueOrNull(@NonNull Node node, @NonNull RuleContext context) {
@@ -84,7 +84,9 @@ public enum LinkRules implements Rule {
     UNKNOWN_LINK_TYPE {
         @Override
         public @Nullable RuleIssue getRuleIssueOrNull(@NonNull Node node, @NonNull RuleContext context) {
-            return node instanceof BulletListItem ? validateUnknownLinkType((BulletListItem) node, context) : NO_RULE_ISSUE;
+            return node instanceof BulletListItem
+                    ? validateUnknownLinkType((BulletListItem) node, context)
+                    : NO_RULE_ISSUE;
         }
 
         @Override
@@ -97,11 +99,14 @@ public enum LinkRules implements Rule {
             return RuleSeverity.WARN;
         }
     },
-    DOT_SPACE_LINK_STYLE {;
+    DOT_SPACE_LINK_STYLE {
+        ;
 
         @Override
         public @Nullable RuleIssue getRuleIssueOrNull(@NonNull Node node, @NonNull RuleContext context) {
-            return node instanceof BulletListItem ? validateDotSpaceLinkStyle((BulletListItem) node, context) : NO_RULE_ISSUE;
+            return node instanceof BulletListItem
+                    ? validateDotSpaceLinkStyle((BulletListItem) node, context)
+                    : NO_RULE_ISSUE;
         }
 
         @Override
@@ -113,7 +118,27 @@ public enum LinkRules implements Rule {
         public @NonNull RuleSeverity getRuleSeverity() {
             return RuleSeverity.OFF;
         }
+    },
+    MARKDOWN_LINK_IN_DESTINATION {
+        @Override
+        public @Nullable RuleIssue getRuleIssueOrNull(@NonNull Node node, @NonNull RuleContext context) {
+            return node instanceof LinkNodeBase
+                    ? validateMarkdownLinkInDestination((LinkNodeBase) node)
+                    : NO_RULE_ISSUE;
+        }
+
+        @Override
+        public @NonNull String getRuleName() {
+            return "Markdown link in destination";
+        }
+
+        @Override
+        public @NonNull RuleSeverity getRuleSeverity() {
+            return RuleSeverity.WARN;
+        }
     };
+
+    private static final Pattern MARKDOWN_LINK_PATTERN = Pattern.compile("\\[[^\\[\\]\\r\\n]*\\]\\([^\\s]*\\)");
 
     @Override
     public @NonNull String getRuleId() {
@@ -138,12 +163,11 @@ public enum LinkRules implements Rule {
     @VisibleForTesting
     static RuleIssue validateHttps(LinkNodeBase link) {
         try {
-            if (!new URL(link.getUrl().toString()).getProtocol().equals("http")) return NO_RULE_ISSUE;
-        } catch (MalformedURLException ignore) {
+            if (!"http".equals(new URI(link.getUrl().toString()).getScheme())) return NO_RULE_ISSUE;
+        } catch (URISyntaxException ignore) {
             return NO_RULE_ISSUE;
         }
-        return RuleIssue
-                .builder()
+        return RuleIssue.builder()
                 .message("Expecting HTTPS protocol")
                 .location(link)
                 .build();
@@ -151,7 +175,7 @@ public enum LinkRules implements Rule {
 
     @VisibleForTesting
     public static @Nullable RuleIssue validateTagVersioning(@NonNull LinkNodeBase link, @NonNull RuleContext context) {
-        URL url = Parser.onURL().parse(link.getUrl());
+        URL url = urlOrNullOf(link.getUrl());
         Converter<String, String> tagParser = context.findTagParserOrNull();
         java.util.function.Predicate<CharSequence> versioningPredicate = context.findVersioningPredicateOrNull();
 
@@ -163,17 +187,23 @@ public enum LinkRules implements Rule {
                     if (compareLink != null) {
                         String baseVersion = tagParser.applyOrNull(compareLink.getCompareBaseRef());
                         if (baseVersion != null && !versioningPredicate.test(baseVersion)) {
-                            return RuleIssue
-                                    .builder()
-                                    .message(String.format(ROOT, "Invalid base reference '%s' when using versioning '%s'", baseVersion, context.getConfig().getVersioning()))
+                            return RuleIssue.builder()
+                                    .message(String.format(
+                                            ROOT,
+                                            "Invalid base reference '%s' when using versioning '%s'",
+                                            baseVersion,
+                                            context.getConfig().getVersioning()))
                                     .location(link)
                                     .build();
                         }
                         String headVersion = tagParser.applyOrNull(compareLink.getCompareHeadRef());
                         if (headVersion != null && !versioningPredicate.test(headVersion)) {
-                            return RuleIssue
-                                    .builder()
-                                    .message(String.format(ROOT, "Invalid head reference '%s' when using versioning '%s'", headVersion, context.getConfig().getVersioning()))
+                            return RuleIssue.builder()
+                                    .message(String.format(
+                                            ROOT,
+                                            "Invalid head reference '%s' when using versioning '%s'",
+                                            headVersion,
+                                            context.getConfig().getVersioning()))
                                     .location(link)
                                     .build();
                         }
@@ -186,7 +216,7 @@ public enum LinkRules implements Rule {
 
     @VisibleForTesting
     public static @Nullable RuleIssue validateForgeRef(@NonNull Link link, @NonNull RuleContext context) {
-        URL url = Parser.onURL().parse(link.getUrl());
+        URL url = urlOrNullOf(link.getUrl());
         if (url != null) {
             for (Forge forge : context.findAllForges(url)) {
                 for (ForgeLinkType type : ForgeLinkType.values()) {
@@ -198,17 +228,22 @@ public enum LinkRules implements Rule {
                         if (foundRef == null || !foundRef.isCompatibleWith(expectedLink)) {
                             ForgeRef expectedRef = expectedLink.toRef(foundRef);
                             if (expectedRef != null) {
-                                String foundText = foundRef == null ? link.getText().toString() : foundRef.toString();
-                                return RuleIssue
-                                        .builder()
-                                        .message(String.format(ROOT, "Expecting %s %s ref %s, found %s", forge.getForgeId(), type, expectedRef, foundText))
+                                String foundText =
+                                        foundRef == null ? link.getText().toString() : foundRef.toString();
+                                return RuleIssue.builder()
+                                        .message(String.format(
+                                                ROOT,
+                                                "Expecting %s %s ref %s, found %s",
+                                                forge.getForgeId(),
+                                                type,
+                                                expectedRef,
+                                                foundText))
                                         .location(link)
                                         .build();
                             }
                         }
                     }
                 }
-
             }
         }
         return NO_RULE_ISSUE;
@@ -232,11 +267,10 @@ public enum LinkRules implements Rule {
             Reference reference = repository.get(normalizedKey);
 
             return reference == null
-                    ? RuleIssue
-                    .builder()
-                    .message("Orphan reference '[" + linkRef.getReference() + "]' without explicit link")
-                    .location(item)
-                    .build()
+                    ? RuleIssue.builder()
+                            .message("Orphan reference '[" + linkRef.getReference() + "]' without explicit link")
+                            .location(item)
+                            .build()
                     : NO_RULE_ISSUE;
         }
 
@@ -248,11 +282,10 @@ public enum LinkRules implements Rule {
             String lastToken = tokens[tokens.length - 1];
 
             return isOrphanRefToken(lastToken, context)
-                    ? RuleIssue
-                    .builder()
-                    .message("Orphan reference '" + lastToken + "' without explicit link")
-                    .location(item)
-                    .build()
+                    ? RuleIssue.builder()
+                            .message("Orphan reference '" + lastToken + "' without explicit link")
+                            .location(item)
+                            .build()
                     : NO_RULE_ISSUE;
         }
 
@@ -284,11 +317,10 @@ public enum LinkRules implements Rule {
         char expectedOpening = closingText.equals(")") ? '(' : closingText.equals("]") ? '[' : '{';
 
         return lastChar == expectedOpening
-                ? RuleIssue
-                .builder()
-                .message("Expecting link without surrounding brackets")
-                .location(link)
-                .build()
+                ? RuleIssue.builder()
+                        .message("Expecting link without surrounding brackets")
+                        .location(link)
+                        .build()
                 : NO_RULE_ISSUE;
     }
 
@@ -297,23 +329,24 @@ public enum LinkRules implements Rule {
         Link lastLink = getLastLink(item);
         if (lastLink == null) return NO_RULE_ISSUE;
 
-        URL url = Parser.onURL().parse(lastLink.getUrl());
+        URL url = urlOrNullOf(lastLink.getUrl());
         if (url == null) return NO_RULE_ISSUE;
 
         List<Forge> forges = context.findAllForges(url);
         if (forges.isEmpty()) return NO_RULE_ISSUE;
 
         boolean isKnownType = forges.stream()
-                .flatMap(forge -> Stream.of(ForgeLinkType.values()).map(forge::getLinkParser).filter(Objects::nonNull))
+                .flatMap(forge -> Stream.of(ForgeLinkType.values())
+                        .map(forge::getLinkParser)
+                        .filter(Objects::nonNull))
                 .anyMatch(parser -> parser.parseForgeLinkOrNull(url) != null);
 
         return isKnownType
                 ? NO_RULE_ISSUE
-                : RuleIssue
-                .builder()
-                .message(String.format(ROOT, "Link to '%s' is of unknown type", url))
-                .location(lastLink)
-                .build();
+                : RuleIssue.builder()
+                        .message(String.format(ROOT, "Link to '%s' is of unknown type", url))
+                        .location(lastLink)
+                        .build();
     }
 
     @VisibleForTesting
@@ -323,15 +356,32 @@ public enum LinkRules implements Rule {
         if (lastLink != null && isIssueOrMergeLink(context, lastLink)) {
             Node text = lastLink.getPrevious();
             if (text instanceof Text && !text.getChars().endsWith(". ")) {
-                return RuleIssue
-                        .builder()
-                        .message("Expecting '. ' before link to issue or request, found '" + text.getChars().subSequence(text.getChars().length() - Math.min(2, text.getChars().length()), text.getChars().length()) + "'")
+                return RuleIssue.builder()
+                        .message("Expecting '. ' before link to issue or request, found '"
+                                + text.getChars()
+                                        .subSequence(
+                                                text.getChars().length()
+                                                        - Math.min(
+                                                                2,
+                                                                text.getChars().length()),
+                                                text.getChars().length())
+                                + "'")
                         .location(lastLink)
                         .build();
             }
         }
 
         return NO_RULE_ISSUE;
+    }
+
+    @VisibleForTesting
+    static @Nullable RuleIssue validateMarkdownLinkInDestination(@NonNull LinkNodeBase link) {
+        return MARKDOWN_LINK_PATTERN.matcher(link.getUrl()).find()
+                ? RuleIssue.builder()
+                        .message("Link destination contains Markdown link syntax")
+                        .location(link)
+                        .build()
+                : NO_RULE_ISSUE;
     }
 
     private static @Nullable Link getLastLink(BulletListItem item) {
@@ -344,11 +394,12 @@ public enum LinkRules implements Rule {
 
     private static boolean isIssueOrMergeLink(RuleContext context, Link x) {
         URL url = illegalArgumentToNull(URLExtractor::urlOf).apply(x.getUrl());
-        return url != null && context.getForges()
-                .stream()
-                .flatMap(forge -> Stream.of(forge.getLinkParser(ForgeLinkType.ISSUE), forge.getLinkParser(ForgeLinkType.REQUEST)))
-                .filter(Objects::nonNull)
-                .anyMatch(linkParser -> linkParser.parseForgeLinkOrNull(url) != null);
+        return url != null
+                && context.getForges().stream()
+                        .flatMap(forge -> Stream.of(
+                                forge.getLinkParser(ForgeLinkType.ISSUE), forge.getLinkParser(ForgeLinkType.REQUEST)))
+                        .filter(Objects::nonNull)
+                        .anyMatch(linkParser -> linkParser.parseForgeLinkOrNull(url) != null);
     }
 
     private static final char[][] BRACKET_WRAPPERS = {{'(', ')'}, {'{', '}'}};
@@ -365,7 +416,9 @@ public enum LinkRules implements Rule {
 
     private static boolean matchesForgeRef(@NonNull CharSequence candidate, @NonNull RuleContext context) {
         return context.getForges().stream()
-                .flatMap(forge -> Stream.of(ForgeLinkType.values()).map(forge::getRefParser).filter(Objects::nonNull))
+                .flatMap(forge -> Stream.of(ForgeLinkType.values())
+                        .map(forge::getRefParser)
+                        .filter(Objects::nonNull))
                 .anyMatch(refParser -> refParser.parseForgeRefOrNull(candidate) != null);
     }
 
@@ -381,4 +434,3 @@ public enum LinkRules implements Rule {
         }
     }
 }
-

@@ -1,7 +1,12 @@
 package nbbrd.heylogs.maven.plugin;
 
+import static internal.heylogs.HeylogsParameters.DEFAULT_CHANGELOG_FILE;
+
 import com.vladsch.flexmark.util.ast.Document;
 import internal.heylogs.maven.plugin.MojoParameterParsing;
+import java.io.File;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import lombok.NonNull;
 import nbbrd.heylogs.Config;
 import nbbrd.heylogs.Heylogs;
@@ -11,12 +16,6 @@ import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.jspecify.annotations.Nullable;
-
-import java.io.File;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
-
-import static internal.heylogs.HeylogsParameters.DEFAULT_CHANGELOG_FILE;
 
 @lombok.Getter
 @lombok.Setter
@@ -47,7 +46,7 @@ public final class ReleaseMojo extends ConfigMojo {
         Document document = readChangelog(inputFile);
 
         Version version = toVersion();
-        Config config = toConfig(inputFile.toPath());
+        Config config = toConfig(inputFile.toPath(), document);
 
         getLog().info("Releasing " + version + " with config '" + config + "'");
         Heylogs.ofServiceLoader().release(document, version, config);

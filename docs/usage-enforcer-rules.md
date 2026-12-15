@@ -166,7 +166,7 @@ mvn clean install -Denforcer.skip=true
 ```
 
 #### noConfig
-Ignore heylogs.properties configuration files.
+Ignore heylogs.properties configuration files and changelog front matter.
 
 **Type:** `boolean`  
 **Default:** `false`  

@@ -18,11 +18,16 @@ final class AnsiCodes {
 
     /**
      * Returns {@code true} when ANSI escape codes should be emitted.
-     * Respects the {@code org.fusesource.jansi.Ansi.disable} system property
-     * set by {@code SpecialProperties#disableAnsi}.
+     * Respects the {@code NO_COLOR} environment variable and the
+     * {@code org.fusesource.jansi.Ansi.disable} system property set by
+     * {@code SpecialProperties#disableAnsi}.
      */
     static boolean isEnabled() {
-        return !Boolean.parseBoolean(System.getProperty("org.fusesource.jansi.Ansi.disable", "false"));
+        return isEnabled(System.getenv("NO_COLOR"), System.getProperty("org.fusesource.jansi.Ansi.disable", "false"));
+    }
+
+    static boolean isEnabled(String noColor, String disable) {
+        return (noColor == null || noColor.isEmpty()) && !Boolean.parseBoolean(disable);
     }
 
     static String bold(String text) {
@@ -49,5 +54,3 @@ final class AnsiCodes {
         return stripAll(text.toString()).length();
     }
 }
-
-

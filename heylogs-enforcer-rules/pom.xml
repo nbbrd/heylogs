@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
         <groupId>com.github.nbbrd.heylogs</groupId>
         <artifactId>heylogs-parent</artifactId>
-        <version>0.19.1</version>
+        <version>0.20.0</version>
     </parent>
 
     <artifactId>heylogs-enforcer-rules</artifactId>
@@ -37,7 +35,7 @@
         <dependency>
             <groupId>org.apache.maven.enforcer</groupId>
             <artifactId>enforcer-api</artifactId>
-            <version>3.6.3</version>
+            <version>3.7.0</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
@@ -55,8 +53,8 @@
 
         <!-- compile and runtime -->
         <dependency>
-            <artifactId>heylogs-api</artifactId>
             <groupId>${project.groupId}</groupId>
+            <artifactId>heylogs-api</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
@@ -66,56 +64,56 @@
 
         <!-- runtime only -->
         <dependency>
+            <groupId>${project.groupId}</groupId>
             <artifactId>heylogs-ext-calver</artifactId>
-            <groupId>${project.groupId}</groupId>
             <version>${project.version}</version>
             <scope>runtime</scope>
         </dependency>
         <dependency>
+            <groupId>${project.groupId}</groupId>
             <artifactId>heylogs-ext-forgejo</artifactId>
-            <groupId>${project.groupId}</groupId>
             <version>${project.version}</version>
             <scope>runtime</scope>
         </dependency>
         <dependency>
+            <groupId>${project.groupId}</groupId>
             <artifactId>heylogs-ext-github</artifactId>
-            <groupId>${project.groupId}</groupId>
             <version>${project.version}</version>
             <scope>runtime</scope>
         </dependency>
         <dependency>
+            <groupId>${project.groupId}</groupId>
             <artifactId>heylogs-ext-gitlab</artifactId>
-            <groupId>${project.groupId}</groupId>
             <version>${project.version}</version>
             <scope>runtime</scope>
         </dependency>
         <dependency>
+            <groupId>${project.groupId}</groupId>
             <artifactId>heylogs-ext-json</artifactId>
-            <groupId>${project.groupId}</groupId>
             <version>${project.version}</version>
             <scope>runtime</scope>
         </dependency>
         <dependency>
+            <groupId>${project.groupId}</groupId>
             <artifactId>heylogs-ext-semver</artifactId>
-            <groupId>${project.groupId}</groupId>
             <version>${project.version}</version>
             <scope>runtime</scope>
         </dependency>
         <dependency>
+            <groupId>${project.groupId}</groupId>
             <artifactId>heylogs-ext-pep440</artifactId>
-            <groupId>${project.groupId}</groupId>
             <version>${project.version}</version>
             <scope>runtime</scope>
         </dependency>
         <dependency>
+            <groupId>${project.groupId}</groupId>
             <artifactId>heylogs-ext-maven</artifactId>
-            <groupId>${project.groupId}</groupId>
             <version>${project.version}</version>
             <scope>runtime</scope>
         </dependency>
         <dependency>
-            <artifactId>heylogs-ext-rules</artifactId>
             <groupId>${project.groupId}</groupId>
+            <artifactId>heylogs-ext-rules</artifactId>
             <version>${project.version}</version>
             <scope>runtime</scope>
         </dependency>
@@ -139,7 +137,7 @@
                 <!-- generate index of project components -->
                 <groupId>org.eclipse.sisu</groupId>
                 <artifactId>sisu-maven-plugin</artifactId>
-                <version>1.0.0</version>
+                <version>1.1.2</version>
                 <executions>
                     <execution>
                         <goals>
@@ -151,4 +149,3 @@
         </plugins>
     </build>
 </project>
-

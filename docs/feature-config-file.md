@@ -1,6 +1,6 @@
 # Configuration file
 
-Heylogs supports hierarchical configuration through `heylogs.properties` files, similar to [Lombok's configuration system](https://projectlombok.org/features/configuration). Configuration files are discovered by walking up the directory tree, with child configurations overriding parent values.
+Heylogs supports hierarchical configuration through `heylogs.properties` files, similar to [Lombok's configuration system](https://projectlombok.org/features/configuration). Configuration files are discovered by walking up the directory tree, with child configurations overriding parent values. Configuration can also be embedded in the changelog [front matter](#front-matter).
 
 ## Quick start
 
@@ -184,9 +184,57 @@ forge=github
 - Isolated subprojects
 - Test directories with different rules
 
+## Front matter
+
+Configuration can also be embedded in the YAML front matter of the changelog itself, under a `heylogs` entry:
+
+```markdown
+---
+heylogs:
+  versioning: semver
+  forge: github
+  tagging: prefix:v
+---
+
+# Changelog
+...
+```
+
+This is equivalent to a `heylogs.properties` file in the same directory:
+
+```properties
+versioning=semver
+forge=github
+tagging=prefix:v
+```
+
+The same properties are available (except `config.stopBubbling`). Lists can be written as comma-separated values, flow sequences or block sequences:
+
+```yaml
+heylogs:
+  rules: https:OFF,no-empty-group:WARN
+  domains: [git.company.com:gitlab, code.internal.org:github]
+```
+
+```yaml
+heylogs:
+  rules:
+    - https:OFF
+    - no-empty-group:WARN
+```
+
+Other front matter entries are ignored. Only a small subset of YAML is supported: values are plain or quoted scalars, and comments (`#`) are allowed. An invalid `heylogs` entry is reported as an error.
+
+### Precedence
+
+From lowest to highest precedence:
+1. `heylogs.properties` files (parent to child)
+2. Changelog front matter
+3. Command-line options or Maven parameters
+
 ## No-config option
 
-Heylogs commands can ignore configuration files by using the `--no-config` option, allowing full control via command-line arguments.
+Heylogs commands can ignore configuration files and changelog front matter by using the `--no-config` option, allowing full control via command-line arguments.
 
 **CLI usage:**
 ```bash
